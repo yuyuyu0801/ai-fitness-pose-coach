@@ -1,0 +1,13 @@
+.DS_Store
+Thumbs.db
+.openai/
+node_modules/
+*.log
+*.mp4
+*.mov
+*.avi
+*.webm
+*.task
+personal-data/
+training-data/
+
