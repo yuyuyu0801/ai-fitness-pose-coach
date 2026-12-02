@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="基于浏览器本地姿态识别的健身动作辅助原型" />
+  <title>姿态教练 · 实验版 V0.2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <div>
+          <strong>姿态教练</strong>
+          <span>动作分析原型 · V0.2</span>
+        </div>
+      </div>
+      <div class="privacy-pill"><span></span>画面仅在本机处理</div>
+    </header>
+
+    <main>
+      <section class="intro">
+        <div>
+          <p class="eyebrow">REAL-TIME FORM COACH</p>
+          <h1>把摄像头变成你的<br><em>动作观察员</em></h1>
+          <p class="intro-copy">选择动作和检测视角，站到摄像头前。系统会在本地识别人体关键点，记录次数，并给出基础姿态建议。</p>
+        </div>
+        <div class="intro-note">
+          <span>首次体验建议</span>
+          <strong>深蹲 · 侧面</strong>
+          <p>确保全身进入画面，摄像头大约与髋部同高。</p>
+        </div>
+      </section>
+
+      <section class="workspace">
+        <aside class="control-panel">
+          <div class="panel-heading">
+            <span>训练设置</span>
+            <small id="modelStatus">模型待加载</small>
+          </div>
+
+          <div class="control-group">
+            <label>选择动作</label>
+            <div class="exercise-grid" role="radiogroup" aria-label="选择动作">
+              <button class="exercise-card active" data-exercise="squat" role="radio" aria-checked="true">
+                <span class="exercise-icon squat-icon" aria-hidden="true"></span>
+                <b>深蹲</b><small>建议侧面</small>
+              </button>
+              <button class="exercise-card" data-exercise="legRaise" role="radio" aria-checked="false">
+                <span class="exercise-icon raise-icon" aria-hidden="true"></span>
+                <b>站立侧抬腿</b><small>建议正面</small>
+              </button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label for="viewMode">检测视角</label>
+            <div class="select-wrap">
+              <select id="viewMode">
+                <option value="side">侧面检测</option>
+                <option value="front">正面检测</option>
+                <option value="auto">自动识别（实验）</option>
+              </select>
+            </div>
+            <p class="field-hint" id="viewHint">深蹲建议使用侧面检测。</p>
+          </div>
+
+          <div class="control-group compact">
+            <label class="switch-row">
+              <span><b>语音提示</b><small>检测到问题时播报</small></span>
+              <input id="voiceToggle" type="checkbox" checked />
+              <i aria-hidden="true"></i>
+            </label>
+          </div>
+
+          <button id="startButton" class="primary-button">
+            <span class="camera-symbol" aria-hidden="true"></span>
+            开启摄像头
+          </button>
+          <button id="stopButton" class="secondary-button" disabled>结束本次训练</button>
+
+          <div class="consent-note">
+            <b>隐私说明</b>
+            <p>本原型不会上传或保存摄像头画面。关闭页面或结束训练后，摄像头立即停止。</p>
+          </div>
+        </aside>
+
+        <section class="coach-stage">
+          <div class="stage-topline">
+            <div class="live-state"><span id="liveDot"></span><b id="liveLabel">准备开始</b></div>
+            <div class="detected-view">当前朝向 <strong id="detectedView">—</strong></div>
+          </div>
+
+          <div class="camera-frame" id="cameraFrame">
+            <video id="cameraVideo" playsinline muted></video>
+            <canvas id="poseCanvas"></canvas>
+            <div class="camera-empty" id="cameraEmpty">
+              <div class="empty-figure" aria-hidden="true"><span></span><i></i></div>
+              <h2>摄像头尚未开启</h2>
+              <p>点击“开启摄像头”，并在浏览器提示时允许访问。</p>
+            </div>
+            <div class="loading-layer" id="loadingLayer" hidden>
+              <span class="loader"></span>
+              <b>正在准备姿态模型</b>
+              <p>首次加载可能需要几秒钟</p>
+            </div>
+            <div class="frame-guide" id="frameGuide" hidden><span>请让全身进入虚线范围</span></div>
+            <div class="framing-alert" id="framingAlert" hidden role="status" aria-live="polite"></div>
+            <div class="angle-chip" id="angleChip" hidden>膝角 <b>—</b></div>
+          </div>
+
+          <div class="metrics">
+            <article><span>完成次数</span><strong id="repCount">0</strong><small>次</small></article>
+            <article><span>平均动作评分</span><strong id="formScore">—</strong><small>分</small></article>
+            <article><span>动作阶段</span><strong class="text-metric" id="phaseLabel">等待中</strong></article>
+          </div>
+
+          <div class="feedback-card" id="feedbackCard" data-tone="neutral">
+            <div class="feedback-icon" aria-hidden="true">✓</div>
+            <div>
+              <span>实时建议</span>
+              <strong id="feedbackText">准备好后开启摄像头，系统会在这里给出反馈。</strong>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <section class="limitations">
+        <b>实验版能力边界</b>
+        <p>V0.2 评分依据开放动作资料和人体关键点规则制定，尚未经过教练或临床验证，仅用于产品测试和一般健身辅助，不能替代专业教练、医疗诊断或康复建议。</p>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
+
+
+
