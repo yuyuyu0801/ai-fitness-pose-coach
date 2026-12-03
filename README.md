@@ -42,6 +42,18 @@ python -m http.server 8000
 
 然后访问 `http://localhost:8000`，允许浏览器使用摄像头。
 
+## Python 学习示例：膝关节角度计算
+
+[查看 Python 脚本](examples/knee_angle_demo.py)。这个独立示例使用模拟的髋、膝、踝二维坐标计算膝关节夹角，帮助理解姿态分析中的几何计算。脚本由 Codex 辅助编写，项目负责人已运行验证。
+
+在项目根目录运行（需要 Python 3，无需安装额外的库）：
+
+```bash
+python examples/knee_angle_demo.py
+```
+
+示例会输出 180° 和 90° 两个结果。脚本不调用摄像头或 AI 接口，也不接入网页；模拟角度不能用于判断动作是否标准。
+
 ## 产品迭代
 
 ### V0.1：验证可行性
